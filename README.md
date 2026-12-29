@@ -26,19 +26,22 @@ git push -u origin main
 ```
 Thay URL bằng repository của bạn.
 
-## Deploy lên Railway (khuyến nghị dùng Railway Website)
-Đây là frontend tĩnh, không cần backend hay máy chủ chạy liên tục. Railway Website phù hợp hơn việc chạy `vite preview` như một server:
-1. Đăng nhập Railway, chọn **New → Website** (hoặc vào `railway.com/new` và chọn Website).
-2. Kết nối GitHub và chọn repository vừa push.
-3. Đặt Build Command là `npm run build` nếu Railway không tự nhận diện.
-4. Đặt Output Directory là `dist` nếu Railway yêu cầu.
-5. Để Website Type là **Static site**. Railway tự cấp domain HTTPS sau khi deploy.
+## Deploy và chạy liên tục trên Railway
+Ứng dụng vẫn chạy phần giao diện và lưu tiến độ trên trình duyệt, nhưng dùng một Node.js production server để Railway có thể quản lý tiến trình, cấp cổng qua biến `PORT` và kiểm tra sức khỏe tại `/health`.
 
-Có thể deploy trực tiếp bằng Railway CLI:
+1. Push mã nguồn lên GitHub và tạo service mới trên Railway từ repository đó.
+2. Dùng Node.js 22.12 trở lên. Đặt Build Command là `npm run build` và Start Command là `npm start` nếu Railway không tự nhận diện các script trong `package.json`.
+3. Trong phần cài đặt service, đặt Healthcheck Path là `/health` và Restart Policy là `Always`.
+4. Tạo domain công khai trong phần Networking nếu cần truy cập từ Internet.
+
+Railway khởi động lại service khi tiến trình lỗi theo chính sách restart của service. Tính khả dụng liên tục còn phụ thuộc trạng thái service, giới hạn và gói dịch vụ Railway; đây không phải cam kết uptime tuyệt đối. Dữ liệu học tập tiếp tục nằm trong `localStorage` của từng trình duyệt, không được đồng bộ giữa thiết bị.
+
+Có thể deploy bằng Railway CLI sau khi liên kết project và service:
 ```bash
 npm install
 railway login
-railway up --website
+railway link
+railway up
 ```
 
 ## Tính năng
