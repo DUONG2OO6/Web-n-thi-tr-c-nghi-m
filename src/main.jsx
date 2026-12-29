@@ -33,14 +33,14 @@ function App(){
  const wrongList=pool.filter((q,i)=>answers[i]!==q.answer);
  function back(){setPage('home');setSubmitted(false)}
  return <div className="app">
-  <aside className="sidebar"><a className="brand" href="https://tracnghiem.duongnl.com/" aria-label="DƯƠNGNL — mở trang chủ" style={{textDecoration:'none',color:'inherit'}}><div className="brandIcon"><GraduationCap size={23}/></div><div><b>DƯƠNG<span>NL</span></b><small>STUDYFLOW • CHƯƠNG 5</small></div></a>
+  <aside className="sidebar"><div className="brand"><div className="brandIcon"><GraduationCap size={23}/></div><div><b>STUDY<span>FLOW</span></b><small>QUIZ • CHƯƠNG 5</small></div></div>
    <div className="navLabel">KHÔNG GIAN HỌC</div>
    <button className={page==='home'?'nav active':'nav'} onClick={back}><Home size={18}/> Tổng quan</button>
    <button className={page==='bank'?'nav active':'nav'} onClick={()=>setPage('bank')}><BookOpen size={18}/> Ngân hàng câu hỏi</button>
    <button className={page==='exams'?'nav active':'nav'} onClick={()=>setPage('exams')}><ClipboardList size={18}/> Thi thử theo mã đề</button>
    <button className={page==='review'?'nav active':'nav'} onClick={()=>setPage('review')}><Bookmark size={18}/> Ôn câu sai</button>
    <div className="sideNote"><div className="noteIcon"><ListChecks size={18}/></div><b>Học tập chủ động</b><p>Luyện tập mỗi ngày để ghi nhớ kiến thức lâu hơn.</p></div>
-   <div className="sidebarFoot">DƯƠNGNL · CHƯƠNG 5<br/>Dữ liệu học tập lưu trên thiết bị</div>
+   <div className="sidebarFoot">CHƯƠNG 5 · HTTT QUẢN LÝ<br/>Dữ liệu học tập lưu trên thiết bị</div>
   </aside>
   <main className="main">
    <header><div><div className="eyebrow">HỆ THỐNG ÔN TẬP TRỰC TUYẾN</div><h1>{page==='quiz'?'Khu vực làm bài':page==='bank'?'Ngân hàng câu hỏi':page==='exams'?'Bộ đề thi thử':page==='review'?'Ôn tập câu sai':'Xin chào, cùng bắt đầu nhé!'}</h1></div><div className="avatar">S</div></header>
