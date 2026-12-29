@@ -53,6 +53,8 @@ railway up
 - Thi thử 10 mã đề, đồng hồ 45 phút, phiếu điều hướng câu hỏi.
 - Chấm điểm, hiển thị đáp án đúng và giải thích cho ngân hàng.
 - Lưu câu sai từ chế độ ngân hàng để luyện lại.
+- Đặt tên hiển thị, xem bảng xếp hạng theo điểm thành tích và lịch sử 100 lượt làm gần nhất.
+- Xem điểm cao nhất, số bài thi thử và tổng câu đúng theo dữ liệu lưu trên trình duyệt.
 - Lưu số liệu tổng quan trên trình duyệt bằng localStorage.
 - Responsive cho máy tính và điện thoại.
 
