@@ -32,7 +32,7 @@ Thay URL bằng repository của bạn.
 1. Push mã nguồn lên GitHub và tạo service mới trên Railway từ repository đó.
 2. Dùng Node.js 22.12 trở lên. Đặt Build Command là `npm run build` và Start Command là `npm start` nếu Railway không tự nhận diện các script trong `package.json`.
 3. Trong phần cài đặt service, đặt Healthcheck Path là `/health` và Restart Policy là `Always`.
-4. Tạo domain công khai trong phần Networking nếu cần truy cập từ Internet.
+4. Trong **Settings → Networking → Custom Domain**, thêm `tracnghiem.duongnl.com`. Tại nhà cung cấp DNS của `duongnl.com`, tạo bản ghi theo đúng giá trị Railway hiển thị cho custom domain; chờ DNS/TLS hoàn tất trước khi chia sẻ `https://tracnghiem.duongnl.com/`.
 
 Railway khởi động lại service khi tiến trình lỗi theo chính sách restart của service. Tính khả dụng liên tục còn phụ thuộc trạng thái service, giới hạn và gói dịch vụ Railway; đây không phải cam kết uptime tuyệt đối. Dữ liệu học tập tiếp tục nằm trong `localStorage` của từng trình duyệt, không được đồng bộ giữa thiết bị.
 

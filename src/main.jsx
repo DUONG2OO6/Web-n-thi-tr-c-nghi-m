@@ -33,7 +33,7 @@ function App(){
  const wrongList=pool.filter((q,i)=>answers[i]!==q.answer);
  function back(){setPage('home');setSubmitted(false)}
  return <div className="app">
-  <aside className="sidebar"><a className="brand" href="https://web-n-thi-tr-c-nghi-m-production.up.railway.app/" aria-label="DƯƠNGNL — mở trang chủ" style={{textDecoration:'none',color:'inherit'}}><div className="brandIcon"><GraduationCap size={23}/></div><div><b>DƯƠNG<span>NL</span></b><small>STUDYFLOW • CHƯƠNG 5</small></div></a>
+  <aside className="sidebar"><a className="brand" href="https://tracnghiem.duongnl.com/" aria-label="DƯƠNGNL — mở trang chủ" style={{textDecoration:'none',color:'inherit'}}><div className="brandIcon"><GraduationCap size={23}/></div><div><b>DƯƠNG<span>NL</span></b><small>STUDYFLOW • CHƯƠNG 5</small></div></a>
    <div className="navLabel">KHÔNG GIAN HỌC</div>
    <button className={page==='home'?'nav active':'nav'} onClick={back}><Home size={18}/> Tổng quan</button>
    <button className={page==='bank'?'nav active':'nav'} onClick={()=>setPage('bank')}><BookOpen size={18}/> Ngân hàng câu hỏi</button>
