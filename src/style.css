@@ -13,3 +13,125 @@
 @media(max-width:1050px){.sidebar{width:210px}.main{margin-left:210px}.stats{grid-template-columns:repeat(2,1fr)}.examGrid{grid-template-columns:repeat(2,1fr)}.quizLayout{grid-template-columns:1fr 230px}}
 @media(max-width:760px){.sidebar{position:static;width:auto;height:auto;padding:13px 15px;display:block;border-right:0;border-bottom:1px solid #e9ebf2}.brand{padding:0}.navLabel,.sideNote,.sidebarFoot{display:none}.sidebar .nav{display:inline-flex;padding:9px;margin:10px 3px 0 0;font-size:10px}.main{margin:0;padding:22px 16px}.hero{padding:25px;min-height:230px}.hero h2{font-size:23px}.heroArt{display:none}.stats{grid-template-columns:repeat(2,1fr)}.twoCols,.quizLayout{grid-template-columns:1fr}.examGrid{grid-template-columns:1fr 1fr}.quizAside{order:-1}.questionGrid{grid-template-columns:1fr}.toolbar{flex-wrap:wrap}.toolbar .search{flex-basis:100%}.toolbar select{flex:1;padding:11px}.toolbar .primary{flex:1;justify-content:center}.quizMain{padding:18px}.questionText{font-size:17px}}
 @media(max-width:430px){.examGrid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}header h1{font-size:20px}}
+
+@media(max-width:760px){
+  html{font-size:16px}
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  button,input,select{min-height:44px}
+  .sidebar{
+    position:sticky;top:0;width:100%;z-index:20;
+    padding:8px 10px 7px;background:#ffffffee;
+    backdrop-filter:blur(12px);box-shadow:0 2px 14px #28354e12
+  }
+  .sidebar .brand{float:none;display:flex;padding:2px 4px 7px}
+  .brandIcon{width:38px;height:38px}
+  .sidebar .brand small{font-size:8px}
+  .sidebar .nav{
+    display:inline-flex;flex:0 0 auto;margin:0 5px 0 0;padding:9px 11px;
+    min-height:42px;border:1px solid transparent;white-space:nowrap
+  }
+  .sidebar{
+    display:flex;flex-direction:row;flex-wrap:nowrap;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch
+  }
+  .sidebar .brand{flex:0 0 auto;margin-right:5px}
+  .sidebar .brand>div:last-child{display:none}
+  .sidebar .nav{height:42px}
+  .sidebar::-webkit-scrollbar{display:none}
+  .main{width:100%;padding:14px 12px calc(76px + env(safe-area-inset-bottom));max-width:none}
+  header{margin-bottom:14px}
+  header h1{font-size:19px;line-height:1.25}
+  header .eyebrow{font-size:8px}
+  .avatar{width:36px;height:36px;flex:0 0 36px}
+  .hero{min-height:0;padding:22px 20px;border-radius:14px}
+  .hero h2{font-size:22px}
+  .hero p{font-size:11px}
+  .hero .primary{width:100%;justify-content:center}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;padding:12px 10px;gap:8px}
+  .statIcon,.choiceIcon{width:36px;height:36px}
+  .stat strong{font-size:20px}
+  .stat small{line-height:1.35}
+  .twoCols{gap:10px}
+  .panel{padding:16px}
+  .sectionHead{align-items:flex-start;gap:10px}
+  .sectionHead p{line-height:1.45}
+  .toolbar{gap:8px}
+  .toolbar select{min-width:110px}
+  .toolbar .primary{min-width:150px}
+  .randomBox{width:100%;justify-content:flex-end}
+  .randomBox input{flex:1;max-width:90px}
+  .questionGrid{grid-template-columns:1fr}
+  .qTile{min-height:72px;padding:12px}
+  .examGrid{grid-template-columns:1fr 1fr}
+  .examCard{padding:14px}
+  .examMeta{flex-direction:column;gap:7px}
+  .introPanel{margin:14px 0}
+  .quizTop{position:sticky;top:64px;z-index:12;margin:0 -12px 10px;padding:8px 12px;background:#f6f7fbf2;backdrop-filter:blur(8px)}
+  .quizMeta span{display:none}
+  .quizLayout{gap:10px}
+  .quizAside{order:initial}
+  .quizMain{padding:16px 13px;border-radius:12px}
+  .questionHead{font-size:8px}
+  .questionText{font-size:16px;line-height:1.55;margin:18px 0}
+  .option{min-height:52px;padding:11px 10px;font-size:13px;gap:9px}
+  .option .letter{width:32px;height:32px}
+  .quizActions{
+    position:fixed;z-index:18;left:0;right:0;bottom:0;
+    margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:#fffffff2;box-shadow:0 -4px 18px #263d7814;
+    gap:8px
+  }
+  .quizActions button{flex:1;justify-content:center;min-height:48px}
+  .numberGrid{grid-template-columns:repeat(8,minmax(36px,1fr));gap:6px}
+  .numberGrid button{height:38px}
+  .profileStrip{padding:12px}
+  .profileField input{width:100%;min-height:42px}
+  .achievementHead{margin:14px 0 12px;padding:18px;flex-direction:column;gap:13px}
+  .achievementHead h2{font-size:21px}
+  .nameEditor{width:100%}
+  .nameEditor input{width:100%!important;min-height:42px}
+  .rankingHeader,.rankingRow{grid-template-columns:42px minmax(100px,1fr) 62px 54px}
+  .rankingHeader{padding:10px}
+  .rankingHeader span:nth-child(3),.rankingRow>div:nth-child(3){display:none}
+  .rankingRow{padding:11px 10px}
+  .rankName small{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .historyTools{margin:16px 0 12px}
+  .historyRow{padding:12px 10px}
+  .historyIcon{width:36px;height:36px}
+  .historyMain small{line-height:1.45}
+  .empty{padding:32px 18px}
+}
+
+@media(max-width:430px){
+  .sidebar .brand{width:44px}
+  .sidebar .brandIcon{width:42px}
+  .sidebar .nav{font-size:11px}
+  .sidebar .nav svg{width:16px}
+  .main{padding-left:10px;padding-right:10px}
+  .stats{gap:7px}
+  .stat{padding:10px 8px}
+  .statIcon{width:32px;height:32px}
+  .stat strong{font-size:18px}
+  .stat span{font-size:9px}
+  .stat small{font-size:8px}
+  .hero{padding:20px 17px}
+  .hero h2{font-size:20px}
+  .examGrid{grid-template-columns:1fr}
+  .toolbar select{flex-basis:calc(100% - 158px);width:calc(100% - 158px)}
+  .toolbar .primary{flex:1 1 auto}
+  .randomBox input{max-width:none}
+  .sectionHead{flex-direction:column}
+  .profileStrip{flex-wrap:nowrap}
+  .profileAvatar{display:none}
+  .profileField{min-width:0}
+  .profileField input{min-width:0}
+  .questionText{font-size:15px}
+  .option{font-size:12px}
+  .numberGrid{grid-template-columns:repeat(5,minmax(36px,1fr))}
+  .historyRow{gap:8px}
+  .historyIcon{display:none}
+  .historyMain{min-width:0}
+  .historyMain b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .historyStats span{font-size:8px}
+}

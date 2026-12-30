@@ -57,6 +57,7 @@ railway up
 - Xem điểm cao nhất, số bài thi thử và tổng câu đúng theo dữ liệu lưu trên trình duyệt.
 - Lưu số liệu tổng quan trên trình duyệt bằng localStorage.
 - Responsive cho máy tính và điện thoại.
+- Trên mobile có thanh điều hướng cuộn ngang, nút làm bài cố định ở đáy, bố cục câu hỏi/câu trả lời và bảng thành tích được tối ưu theo màn hình nhỏ.
 
 ## Lưu ý dữ liệu
 - Đáp án ngân hàng lấy từ bảng đáp án trong file đáp án; giải thích gắn theo số câu.
