@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {BookOpen, ClipboardList, GraduationCap, RotateCcw, Search, Shuffle, CheckCircle2, XCircle, Clock3, ChevronLeft, ChevronRight, Bookmark, BarChart3, Home, ListChecks, Trophy, History, Trash2, Medal, UserRound} from 'lucide-react';
+import {BookOpen, ClipboardList, GraduationCap, RotateCcw, Search, Shuffle, CheckCircle2, XCircle, Clock3, ChevronLeft, ChevronRight, Bookmark, BarChart3, Home, ListChecks, Trophy, History, Trash2, Medal, UserRound, Layers3} from 'lucide-react';
 import data from './questions.json';
 import './style.css';
 
@@ -9,6 +9,11 @@ const saved=()=>{try{return JSON.parse(localStorage.getItem('quiz5-progress')||'
 const savedHistory=()=>{try{return JSON.parse(localStorage.getItem('quiz5-history')||'[]')}catch{return []}};
 const savedName=()=>{try{return localStorage.getItem('quiz5-name')||'Học viên'}catch{return 'Học viên'}};
 const formatHistoryDate=(value)=>new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+const fallbackSubjects=[
+ {id:'htttql',name:'Hệ thống thông tin quản lý',short:'HTTTQL',description:'Quản trị nguồn lực và hệ thống thông tin trong tổ chức.',chapters:[{id:'chuong-5',name:'Chương 5'}]},
+ {id:'quan-tri-san-xuat',name:'Quản trị sản xuất',short:'QTSX',description:'Quản trị quy trình, sản xuất và vận hành.',chapters:[]},
+ {id:'tin-ung-dung',name:'Tin ứng dụng',short:'TINUD',description:'Ứng dụng công nghệ thông tin trong học tập và công việc.',chapters:[]}
+];
 function App(){
  const [page,setPage]=useState('home'), [mode,setMode]=useState('bank'), [selected,setSelected]=useState(null);
  const [idx,setIdx]=useState(0), [answers,setAnswers]=useState({}), [submitted,setSubmitted]=useState(false);
@@ -16,10 +21,19 @@ function App(){
  const [count,setCount]=useState(20), [duration,setDuration]=useState(30), [seconds,setSeconds]=useState(0);
  const [progress,setProgress]=useState(saved()), [showExplain,setShowExplain]=useState(true), [onlyWrong,setOnlyWrong]=useState(false);
  const [history,setHistory]=useState(savedHistory), [learnerName,setLearnerName]=useState(savedName);
+ const subjects=useMemo(()=>Array.isArray(data.subjects)&&data.subjects.length?data.subjects:fallbackSubjects,[ ]);
+ const [subjectId,setSubjectId]=useState(subjects[0]?.id||'htttql');
+ const [chapterId,setChapterId]=useState(subjects[0]?.chapters?.[0]?.id||'');
  const finishedRef=useRef(false);
  const bank=data.bank;
  const topics=useMemo(()=>['Tất cả',...new Set(bank.map(q=>q.category).filter(Boolean))],[bank]);
- const filtered=useMemo(()=>bank.filter(q=>(filter==='Tất cả'||q.category===filter)&&(!search||(`${q.text} ${Object.values(q.options).join(' ')}`).toLowerCase().includes(search.toLowerCase()))),[bank,filter,search]);
+ const activeSubject=subjects.find(subject=>subject.id===subjectId)||subjects[0];
+ const activeChapter=activeSubject?.chapters?.find(chapter=>chapter.id===chapterId);
+ const filtered=useMemo(()=>bank.filter(q=>{
+  const belongsToSubject=!q.subject||(q.subject===subjectId)||(subjectId==='htttql'&&q.subject==='httt');
+  const belongsToChapter=!chapterId||chapterId==='all'||!q.chapter||(q.chapter===chapterId)||(subjectId==='htttql'&&(chapterId==='chuong-5'||q.chapter==='5'));
+  return belongsToSubject&&belongsToChapter&&(filter==='Tất cả'||q.category===filter)&&(!search||(`${q.text} ${Object.values(q.options).join(' ')}`).toLowerCase().includes(search.toLowerCase()));
+ }),[bank,subjectId,chapterId,filter,search]);
  const current=pool[idx];
  useEffect(()=>{localStorage.setItem('quiz5-progress',JSON.stringify(progress))},[progress]);
  useEffect(()=>{localStorage.setItem('quiz5-history',JSON.stringify(history))},[history]);
@@ -27,6 +41,8 @@ function App(){
  useEffect(()=>{if(page!=='quiz'||submitted||mode!=='exam')return;const t=setInterval(()=>setSeconds(s=>{if(s<=1){clearInterval(t);return 0}return s-1}),1000);return()=>clearInterval(t)},[page,submitted,mode]);
  useEffect(()=>{if(page==='quiz'&&mode==='exam'&&seconds===0&&!submitted)finish()},[page,mode,seconds,submitted]);
  const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+ function openSubject(subject){setSubjectId(subject.id);setChapterId(subject.chapters?.[0]?.id||'all');setFilter('Tất cả');setSearch('');setPage('subjectsDetail')}
+ function startChapter(chapter){setChapterId(chapter?.id||'all');setFilter('Tất cả');setSearch('');setPage('bank')}
  function startBank(list=filtered){if(!list.length)return;finishedRef.current=false;setMode('bank');setPool(list);setIdx(0);setAnswers({});setSubmitted(false);setSeconds(0);setPage('quiz')}
  function startExam(code){const list=data.exams[code]||[];finishedRef.current=false;setMode('exam');setSelected(code);setPool(list);setIdx(0);setAnswers({});setSubmitted(false);setSeconds(45*60);setPage('quiz')}
  function randomPractice(){const list=[...filtered].sort(()=>Math.random()-.5).slice(0,Math.min(Number(count),filtered.length));startBank(list)}
@@ -51,6 +67,7 @@ function App(){
   <aside className="sidebar"><div className="brand"><div className="brandIcon"><GraduationCap size={23}/></div><div><b>STUDY<span>FLOW</span></b><small>QUIZ • CHƯƠNG 5</small></div></div>
    <div className="navLabel">KHÔNG GIAN HỌC</div>
    <button className={page==='home'?'nav active':'nav'} onClick={back}><Home size={18}/> Tổng quan</button>
+   <button className={page==='subjects'||page==='subjectsDetail'?'nav active':'nav'} onClick={()=>setPage('subjects')}><Layers3 size={18}/> Danh mục môn học</button>
    <button className={page==='bank'?'nav active':'nav'} onClick={()=>setPage('bank')}><BookOpen size={18}/> Ngân hàng câu hỏi</button>
    <button className={page==='exams'?'nav active':'nav'} onClick={()=>setPage('exams')}><ClipboardList size={18}/> Thi thử theo mã đề</button>
    <button className={page==='review'?'nav active':'nav'} onClick={()=>setPage('review')}><Bookmark size={18}/> Ôn câu sai</button>
@@ -60,15 +77,59 @@ function App(){
    <div className="sidebarFoot">CHƯƠNG 5 · HTTT QUẢN LÝ<br/>Dữ liệu học tập lưu trên thiết bị</div>
   </aside>
   <main className="main">
-   <header><div><div className="eyebrow">HỆ THỐNG ÔN TẬP TRỰC TUYẾN</div><h1>{page==='quiz'?'Khu vực làm bài':page==='bank'?'Ngân hàng câu hỏi':page==='exams'?'Bộ đề thi thử':page==='review'?'Ôn câu sai':page==='leaderboard'?'Bảng xếp hạng thành tích':page==='history'?'Lịch sử ôn tập':'Xin chào, cùng bắt đầu nhé!'}</h1></div><div className="avatar" title={learnerName}>{learnerName.trim().charAt(0).toUpperCase()||'S'}</div></header>
-   {page==='home'&&<><section className="hero"><div><span className="tag">CHƯƠNG 5 · QUẢN TRỊ NGUỒN LỰC</span><h2>Chinh phục kiến thức<br/>theo cách của bạn.</h2><p>Hệ thống luyện trắc nghiệm từ ngân hàng 300 câu hỏi và 10 mã đề tự luyện.</p><button className="primary" onClick={()=>setPage('bank')}>Bắt đầu ôn tập <ChevronRight size={17}/></button></div><div className="heroArt"><div className="artCircle"><GraduationCap size={70}/></div><div className="floatCard"><CheckCircle2 size={17}/> Luyện tập hiệu quả</div></div></section>
+   <header><div><div className="eyebrow">HỆ THỐNG ÔN TẬP TRỰC TUYẾN</div><h1>{page==='quiz'?'Khu vực làm bài':(page==='subjects'||page==='subjectsDetail')?'Chọn môn và chương':page==='bank'?'Ngân hàng câu hỏi':page==='exams'?'Bộ đề thi thử':page==='review'?'Ôn câu sai':page==='leaderboard'?'Bảng xếp hạng thành tích':page==='history'?'Lịch sử ôn tập':'Xin chào, cùng bắt đầu nhé!'}</h1></div><div className="avatar" title={learnerName}>{learnerName.trim().charAt(0).toUpperCase()||'S'}</div></header>
+   {page==='home'&&<><section className="hero"><div><span className="tag">THƯ VIỆN TRẮC NGHIỆM VIP</span><h2>Chinh phục kiến thức<br/>theo từng môn học.</h2><p>Chọn môn, ôn theo từng chương hoặc tổng ôn toàn bộ kiến thức của môn.</p><button className="primary" onClick={()=>setPage('subjects')}>Chọn môn ôn tập <ChevronRight size={17}/></button></div><div className="heroArt"><div className="artCircle"><GraduationCap size={70}/></div><div className="floatCard"><CheckCircle2 size={17}/> Luyện tập hiệu quả</div></div></section>
     <div className="sectionHead"><div><h3>Tổng quan học tập</h3><p>Theo dõi tiến độ luyện tập của bạn</p></div></div>
     <div className="stats"><Stat icon={<BookOpen/>} label="Ngân hàng câu hỏi" value="300" sub="Câu hỏi có đáp án & giải thích"/><Stat icon={<ClipboardList/>} label="Bộ đề thi thử" value="10" sub="40 câu · 45 phút mỗi đề"/><Stat icon={<CheckCircle2/>} label="Đã trả lời" value={progress.answered||0} sub="Lượt trả lời tích lũy"/><Stat icon={<BarChart3/>} label="Tỷ lệ chính xác" value={`${progress.answered?Math.round((progress.correct||0)/progress.answered*100):0}%`} sub={`${progress.correct||0} câu đúng tích lũy`}/></div>
-    <div className="twoCols"><div className="panel"><div className="panelTitle"><h3>Chọn cách ôn tập</h3><span className="muted">Gợi ý cho bạn</span></div><div className="choice" onClick={()=>setPage('bank')}><div className="choiceIcon blue"><BookOpen/></div><div><b>Luyện theo ngân hàng</b><p>Lọc theo chủ đề, luyện từng câu hoặc chọn ngẫu nhiên.</p></div><ChevronRight/></div><div className="choice" onClick={()=>setPage('exams')}><div className="choiceIcon purple"><ClipboardList/></div><div><b>Thi thử như bài kiểm tra</b><p>Làm 40 câu liên tục, có đồng hồ và chấm điểm.</p></div><ChevronRight/></div></div>
+    <div className="twoCols"><div className="panel"><div className="panelTitle"><h3>Chọn cách ôn tập</h3><span className="muted">Gợi ý cho bạn</span></div><div className="choice" onClick={()=>setPage('subjects')}><div className="choiceIcon blue"><Layers3/></div><div><b>Chọn môn và ôn theo chương</b><p>Ba môn học, chia nhỏ theo chương hoặc tổng ôn toàn môn.</p></div><ChevronRight/></div><div className="choice" onClick={()=>setPage('exams')}><div className="choiceIcon purple"><ClipboardList/></div><div><b>Thi thử như bài kiểm tra</b><p>Làm 40 câu liên tục, có đồng hồ và chấm điểm.</p></div><ChevronRight/></div></div>
     <div className="panel progressPanel"><div className="panelTitle"><h3>Tiến độ của bạn</h3><BarChart3 size={18}/></div><div className="bigPercent">{progress.answered?Math.round((progress.correct||0)/progress.answered*100):0}<small>%</small></div><p className="muted">Độ chính xác trung bình</p><div className="bar"><i style={{width:`${progress.answered?(progress.correct||0)/progress.answered*100:0}%`}}/></div><div className="miniStats"><span>Đúng <b>{progress.correct||0}</b></span><span>Chưa đúng <b>{Math.max(0,(progress.answered||0)-(progress.correct||0))}</b></span></div></div></div>
      <div className="profileStrip"><div className="profileAvatar"><UserRound size={20}/></div><div className="profileField"><span>Tên hiển thị trên bảng thành tích</span><input value={learnerName} maxLength={30} onChange={e=>setLearnerName(e.target.value)} aria-label="Tên hiển thị"/></div><div className="profileBest"><Trophy size={17}/><span>Điểm cao nhất <b>{bestScore}%</b></span></div></div>
    </>}
-   {page==='bank'&&<><div className="toolbar"><div className="search"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Tìm nội dung câu hỏi..."/></div><select value={filter} onChange={e=>setFilter(e.target.value)}>{topics.map(t=><option key={t}>{t}</option>)}</select><button className="primary" onClick={()=>startBank(filtered)}>Luyện danh sách <ChevronRight size={16}/></button></div><div className="sectionHead"><div><h3>{filtered.length} câu hỏi</h3><p>Chọn một câu hỏi để bắt đầu luyện tập hoặc tạo bài ngẫu nhiên.</p></div><div className="randomBox"><input type="number" min="1" max="300" value={count} onChange={e=>setCount(e.target.value)}/><button className="softBtn" onClick={randomPractice}><Shuffle size={16}/> Ngẫu nhiên</button></div></div><div className="questionGrid">{filtered.slice(0,100).map(q=><button key={q.id} className="qTile" onClick={()=>startBank([q])}><b>{String(q.id).padStart(3,'0')}</b><span>{q.text}</span><small>{q.category}</small></button>)}</div>{filtered.length>100&&<p className="muted center">Đang hiển thị 100 câu đầu tiên. Dùng tìm kiếm hoặc lọc chủ đề để thu hẹp danh sách.</p>}</>}
+   {page==='subjects'&&<>
+    <div className="subjectIntro">
+     <span className="tag darkTag">THƯ VIỆN BÀI TẬP</span>
+     <h2>Chọn môn muốn ôn</h2>
+     <p>Mỗi môn được chia theo từng chương và phần tổng ôn toàn môn.</p>
+    </div>
+    <div className="subjectGrid">
+     {subjects.map((subject,index)=><button className="subjectCard" key={subject.id} onClick={()=>openSubject(subject)}>
+      <div className={`subjectIcon subjectIcon-${index}`}><GraduationCap size={28}/></div>
+      <div><span>{subject.short}</span><h3>{subject.name}</h3><p>{subject.description}</p></div>
+      <div className="subjectFooter"><span>{subject.chapters?.length||0} chương</span><ChevronRight size={18}/></div>
+     </button>)}
+    </div>
+   </>}
+   {page==='subjectsDetail'&&<>
+    <button className="backBtn subjectBack" onClick={()=>setPage('subjects')}><ChevronLeft size={17}/> Tất cả môn học</button>
+    <div className="subjectIntro detailIntro">
+     <span className="tag darkTag">{activeSubject?.short}</span>
+     <h2>{activeSubject?.name}</h2>
+     <p>{activeSubject?.description}</p>
+    </div>
+    {activeSubject?.chapters?.length?
+     <>
+      <div className="chapterGrid">
+       {activeSubject.chapters.map(chapter=><button className="chapterCard" key={chapter.id} onClick={()=>startChapter(chapter)}>
+        <div className="chapterIcon"><BookOpen size={22}/></div>
+        <div><h3>{chapter.name}</h3><p>Ôn luyện theo chương</p></div>
+        <ChevronRight size={18}/>
+       </button>)}
+      </div>
+      <div className="sectionHead"><div><h3>Tổng ôn môn</h3><p>Luyện toàn bộ câu hỏi của môn trong một lượt bài.</p></div></div>
+      <button className="subjectTotal" onClick={()=>startChapter({id:'all',name:'Tổng ôn toàn môn'})}>
+       <div className="subjectIcon"><Layers3 size={24}/></div>
+       <div><b>Tổng ôn {activeSubject.name}</b><p>Gộp tất cả chương để ôn tập tổng hợp</p></div>
+       <ChevronRight size={20}/>
+      </button>
+     </>:
+     <div className="empty subjectEmpty">
+      <Layers3 size={30}/>
+      <h3>Chưa có chương được tải lên</h3>
+      <p>Môn này đã sẵn sàng cho dữ liệu mới. Khi thêm câu hỏi theo cấu trúc subject và chapter, các mục ôn sẽ xuất hiện tại đây.</p>
+     </div>
+    }
+   </>}
+   {page==='bank'&&<><div className="bankBreadcrumb"><span>{activeSubject?.name}</span>{chapterId&&chapterId!=='all'&&activeChapter&&<><ChevronRight size={14}/><b>{activeChapter.name}</b></>}</div><div className="toolbar"><div className="search"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Tìm nội dung câu hỏi..."/></div><select value={filter} onChange={e=>setFilter(e.target.value)}>{topics.map(t=><option key={t}>{t}</option>)}</select><button className="primary" onClick={()=>startBank(filtered)} disabled={!filtered.length}>Luyện danh sách <ChevronRight size={16}/></button></div><div className="sectionHead"><div><h3>{filtered.length} câu hỏi</h3><p>Chọn một câu hỏi để bắt đầu luyện tập hoặc tạo bài ngẫu nhiên.</p></div><div className="randomBox"><input type="number" min="1" max="300" value={count} onChange={e=>setCount(e.target.value)}/><button className="softBtn" onClick={randomPractice} disabled={!filtered.length}><Shuffle size={16}/> Ngẫu nhiên</button></div></div>{filtered.length?<div className="questionGrid">{filtered.slice(0,100).map(q=><button key={q.id} className="qTile" onClick={()=>startBank([q])}><b>{String(q.id).padStart(3,'0')}</b><span>{q.text}</span><small>{q.category}</small></button>)}</div>:<div className="empty">Chưa có câu hỏi cho mục ôn này. Hãy bổ sung dữ liệu trong `src/questions.json`.</div>}{filtered.length>100&&<p className="muted center">Đang hiển thị 100 câu đầu tiên. Dùng tìm kiếm hoặc lọc chủ đề để thu hẹp danh sách.</p>}</>}
    {page==='exams'&&<><div className="introPanel"><div className="choiceIcon purple"><ClipboardList/></div><div><h3>10 mã đề tự luyện</h3><p>Mỗi mã đề gồm 40 câu trắc nghiệm. Thời gian gợi ý 45–60 phút. Hệ thống tự chấm điểm sau khi nộp bài.</p></div></div><div className="examGrid">{Object.keys(data.exams).map((code,i)=><div className="examCard" key={code}><div className="examTop"><span>ĐỀ SỐ {i+1}</span><span className="examBadge">40 CÂU</span></div><h3>Mã đề {code}</h3><p>Trắc nghiệm tổng hợp · Chương 5</p><div className="examMeta"><span><Clock3 size={15}/> 45 phút</span><span><ListChecks size={15}/> 4 lựa chọn</span></div><button className="outlineBtn" onClick={()=>startExam(code)}>Bắt đầu thi <ChevronRight size={16}/></button></div>)}</div></>}
    {page==='review'&&<><div className="introPanel"><div className="choiceIcon blue"><Bookmark/></div><div><h3>Danh sách câu cần ôn lại</h3><p>Các câu bạn từng trả lời sai sẽ được lưu trên trình duyệt này.</p></div></div><div className="questionGrid">{bank.filter(q=>(progress.wrong||[]).includes(q.id)).map(q=><button className="qTile" key={q.id} onClick={()=>startBank([q])}><b>{String(q.id).padStart(3,'0')}</b><span>{q.text}</span><small>{q.category}</small></button>)}</div>{!(progress.wrong||[]).length&&<div className="empty">Chưa có câu sai được lưu. Hãy làm một bài luyện tập nhé!</div>}</>}
    {page==='leaderboard'&&<><div className="achievementHead"><div><span className="tag darkTag">THÀNH TÍCH CỦA BẠN</span><h2>Vượt qua chính mình</h2><p>{completedExamCount} bài thi thử · Điểm cao nhất {bestScore}%</p></div><div className="nameEditor"><UserRound size={17}/><input value={learnerName} maxLength={30} onChange={e=>setLearnerName(e.target.value)} aria-label="Tên hiển thị"/></div></div>{leaderboard.length?<div className="rankingPanel"><div className="rankingHeader"><span>Hạng</span><span>Học viên</span><span>Bài làm</span><span>Đúng</span><span>Điểm</span></div>{leaderboard.map((item,index)=><div className={`rankingRow ${index<3?'topRank':''}`} key={item.id}><div className="rankBadge">{index<3?<Medal size={19}/>:index+1}</div><div className="rankName"><b>{item.name}</b><small>{formatHistoryDate(item.completedAt)}</small></div><div>{item.title}</div><div>{item.correct}/{item.total}</div><strong>{item.accuracy}%</strong></div>)}</div>:<div className="empty"><Trophy size={28}/><br/>Chưa có thành tích. Hãy hoàn thành bài luyện tập hoặc thi thử đầu tiên.</div>}<p className="localNotice">Bảng xếp hạng ghi nhận lịch sử trên thiết bị/trình duyệt hiện tại.</p></>}

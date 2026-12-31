@@ -55,6 +55,7 @@ railway up
 - Lưu câu sai từ chế độ ngân hàng để luyện lại.
 - Đặt tên hiển thị, xem bảng xếp hạng theo điểm thành tích và lịch sử 100 lượt làm gần nhất.
 - Xem điểm cao nhất, số bài thi thử và tổng câu đúng theo dữ liệu lưu trên trình duyệt.
+- Chọn môn học, ôn theo từng chương hoặc tổng ôn toàn môn.
 - Lưu số liệu tổng quan trên trình duyệt bằng localStorage.
 - Responsive cho máy tính và điện thoại.
 - Trên mobile có thanh điều hướng cuộn ngang, nút làm bài cố định ở đáy, bố cục câu hỏi/câu trả lời và bảng thành tích được tối ưu theo màn hình nhỏ.
@@ -65,6 +66,29 @@ railway up
 - File đáp án không cung cấp giải thích riêng cho từng câu của 10 mã đề nên ứng dụng không tự tạo phần giải thích.
 - Tiến độ lưu trên trình duyệt hiện tại, không tự đồng bộ giữa các thiết bị hoặc người dùng.
 - Ứng dụng hiện không có tài khoản đăng nhập hoặc cơ sở dữ liệu máy chủ.
+
+## Cấu trúc dữ liệu theo môn và chương
+Khi bổ sung tài liệu câu hỏi, thêm trường `subject` và `chapter` vào từng câu trong `src/questions.json`. Thêm danh sách môn vào khóa `subjects` ở cấp cao nhất:
+
+```json
+{
+  "subjects": [
+    {
+      "id": "htttql",
+      "name": "Hệ thống thông tin quản lý",
+      "short": "HTTTQL",
+      "description": "Mô tả môn học",
+      "chapters": [
+        {"id": "chuong-1", "name": "Chương 1"}
+      ]
+    }
+  ],
+  "bank": [],
+  "exams": {}
+}
+```
+
+Mỗi câu trong `bank` nên có `subject` trùng `id` môn và `chapter` trùng `id` chương. Dùng `chapter: "all"` hoặc bỏ `chapter` khi câu thuộc tổng ôn nhiều chương.
 
 ## Tài liệu triển khai
 - Railway Websites: https://docs.railway.com/websites
