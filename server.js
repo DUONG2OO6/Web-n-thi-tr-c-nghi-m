@@ -11,6 +11,7 @@ const sitePassword = process.env.SITE_PASSWORD;
 const sessionCookieName = 'studyflow_session';
 const sessionDurationMs = 12 * 60 * 60 * 1000;
 const sessions = new Map();
+const failedLogins = new Map();
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -124,8 +125,17 @@ async function handleLogin(request, response) {
     chunks.push(chunk);
   }
 
+  const ip = request.headers['x-real-ip'] || request.socket.remoteAddress;
+  let failed = failedLogins.get(ip);
+  if (!failed || failed.until <= Date.now()) failed = {count: 0, until: Date.now() + 15 * 60 * 1000};
+  if (failed.count >= 10) {
+    respond(response, 429, 'Sai mật khẩu quá nhiều lần. Thử lại sau 15 phút.');
+    return;
+  }
+
   const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
   if (!passwordMatches(form.get('password') || '')) {
+    failedLogins.set(ip, {count: failed.count + 1, until: failed.until});
     const body = loginPage(true);
     response.writeHead(401, {
       'Cache-Control': 'no-store',
@@ -137,6 +147,7 @@ async function handleLogin(request, response) {
     return;
   }
 
+  failedLogins.delete(ip);
   const now = Date.now();
   for (const [token, expiresAt] of sessions) {
     if (expiresAt <= now) sessions.delete(token);
@@ -245,7 +256,7 @@ async function handleRequest(request, response) {
     'Content-Type': contentTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     'Cache-Control': path.basename(filePath) === 'index.html'
       ? 'no-cache'
-      : 'public, max-age=31536000, immutable',
+      : 'private, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff'
   });
 

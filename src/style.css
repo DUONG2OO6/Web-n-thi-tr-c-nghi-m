@@ -149,3 +149,20 @@
   .subjectIntro{margin:14px 0 12px;padding:20px}.subjectIntro h2{font-size:21px}.subjectGrid{grid-template-columns:1fr}.subjectCard{min-height:0;padding:15px}.subjectCard>div:nth-child(2){margin-top:9px}.subjectCard p{min-height:0}.subjectFooter{margin-top:10px}
   .chapterGrid{grid-template-columns:1fr}.chapterCard{min-height:66px}.subjectTotal{padding:13px}.bankBreadcrumb{margin:12px 0 -4px}
 }
+
+/* Lớp giao diện mới */
+.sidebar{background:#17213f;color:#dbe2f7}.sidebar .brand b{color:#fff}.sidebar .nav{color:#b9c3e0}
+.sidebar .nav:hover{background:#ffffff14;color:#fff}.sidebar .nav.active{background:#4c6fd7;color:#fff}
+.sidebar .sideNote{background:#ffffff0f;color:#dbe2f7}.sidebar .sideNote p,.sidebar .sidebarFoot{color:#98a4c8}
+.hero{box-shadow:0 18px 40px #263d7826}
+.stat,.panel,.examCard,.subjectCard,.chapterCard,.qTile{transition:transform .18s,box-shadow .18s}
+.stat:hover,.examCard:hover,.subjectCard:hover,.chapterCard:hover,.qTile:hover{transform:translateY(-3px);box-shadow:0 12px 26px #263d781a}
+.option{transition:border-color .15s,transform .15s}.option:not(:disabled):hover{transform:translateX(3px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2a93b;outline-offset:2px}
+.welcomeBack{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#0f1730a8;backdrop-filter:blur(4px)}
+.welcome{width:min(100%,360px);max-height:100%;overflow:auto;padding:28px;text-align:center;background:#fff;border-radius:20px;border-top:6px solid #f2a93b;box-shadow:0 24px 60px #0006;animation:pop .25s ease-out}
+.welcome h2{font-size:20px;margin:14px 0 8px}.welcome p{font-size:14px;line-height:1.6;color:#59627a}
+.welcome .welcomeSlogan{font-weight:700;color:#3a57b5}.welcome .primary{margin:8px auto 0}
+.welcomeMark{width:56px;height:56px;margin:auto;border-radius:16px;display:grid;place-items:center;background:#17213f;color:#f2a93b;font:800 26px Manrope,sans-serif}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
